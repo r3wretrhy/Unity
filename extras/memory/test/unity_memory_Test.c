@@ -30,6 +30,9 @@ void test_MallocPastBufferFails(void);
 void test_CallocPastBufferFails(void);
 void test_MallocThenReallocGrowsMemoryInPlace(void);
 void test_ReallocFailDoesNotFreeMem(void);
+void test_MallocOverflowReturnsNull(void);
+void test_CallocOverflowReturnsNull(void);
+void test_ReallocOverflowReturnsNullWithoutFreeing(void);
 
 /* It makes use of the following features */
 void setUp(void);
@@ -302,4 +305,29 @@ void test_ReallocFailDoesNotFreeMem(void)
 #else
     TEST_IGNORE_MESSAGE("Enable UNITY_EXCLUDE_STDLIB_MALLOC to Run This Test");
 #endif
+}
+
+void test_MallocOverflowReturnsNull(void)
+{
+    void* m1 = malloc((size_t)-1);
+    void* m2 = malloc((size_t)-4);
+    TEST_ASSERT_NULL(m1);
+    TEST_ASSERT_NULL(m2);
+}
+
+void test_CallocOverflowReturnsNull(void)
+{
+    size_t half_plus = ((size_t)-1) / 2 + 2;
+    void* m = calloc(half_plus, 2);
+    TEST_ASSERT_NULL(m);
+}
+
+void test_ReallocOverflowReturnsNullWithoutFreeing(void)
+{
+    void* m = malloc(10);
+    void* r;
+    TEST_ASSERT_NOT_NULL(m);
+    r = realloc(m, (size_t)-4);
+    TEST_ASSERT_NULL(r);
+    free(m);
 }

@@ -56,6 +56,11 @@ typedef struct GuardBytes
 #define UNITY_MALLOC_ALIGNMENT (UNITY_POINTER_WIDTH / 8)
 static const char end[] = "END";
 
+static size_t unity_max_alloc_size(void)
+{
+    return ((size_t)-1) - sizeof(Guard) - sizeof(end) - (UNITY_MALLOC_ALIGNMENT - 1);
+}
+
 static size_t unity_size_round_up(size_t size)
 {
     size_t rounded_size;
@@ -71,8 +76,6 @@ void* unity_malloc(size_t size)
     Guard* guard;
     size_t total_size;
 
-    total_size = sizeof(Guard) + unity_size_round_up(size + sizeof(end));
-
     if (malloc_fail_countdown != MALLOC_DONT_FAIL)
     {
         if (malloc_fail_countdown == 0)
@@ -80,9 +83,11 @@ void* unity_malloc(size_t size)
         malloc_fail_countdown--;
     }
 
-    if (size == 0) return NULL;
+    if (size == 0 || size > unity_max_alloc_size()) return NULL;
+
+    total_size = sizeof(Guard) + unity_size_round_up(size + sizeof(end));
 #ifdef UNITY_EXCLUDE_STDLIB_MALLOC
-    if (heap_index + total_size > UNITY_INTERNAL_HEAP_SIZE_BYTES)
+    if (total_size > UNITY_INTERNAL_HEAP_SIZE_BYTES - heap_index)
     {
         guard = NULL;
     }
@@ -155,7 +160,9 @@ void unity_free(void* mem)
 
 void* unity_calloc(size_t num, size_t size)
 {
-    void* mem = unity_malloc(num * size);
+    void* mem;
+    if (num != 0 && size > ((size_t)-1) / num) return NULL;
+    mem = unity_malloc(num * size);
     if (mem == NULL) return NULL;
     memset(mem, 0, num * size);
     return mem;
@@ -183,12 +190,15 @@ void* unity_realloc(void* oldMem, size_t size)
 
     if (guard->size >= size) return oldMem;
 
+    if (size > unity_max_alloc_size()) return NULL;
+
 #ifdef UNITY_EXCLUDE_STDLIB_MALLOC /* Optimization if memory is expandable */
     {
         size_t old_total_size = unity_size_round_up(guard->size + sizeof(end));
+        size_t new_total_size = unity_size_round_up(size + sizeof(end));
 
         if ((oldMem == unity_heap + heap_index - old_total_size) &&
-            ((heap_index - old_total_size + unity_size_round_up(size + sizeof(end))) <= UNITY_INTERNAL_HEAP_SIZE_BYTES))
+            (new_total_size <= UNITY_INTERNAL_HEAP_SIZE_BYTES - (heap_index - old_total_size)))
         {
             release_memory(oldMem);    /* Not thread-safe, like unity_heap generally */
             return unity_malloc(size); /* No memcpy since data is in place */
