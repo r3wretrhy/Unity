@@ -288,3 +288,26 @@ IGNORE_TEST(UnityCommandOptions, TestShouldBeIgnored)
 {
     TEST_FAIL_MESSAGE("This test should not run!");
 }
+
+static int repeatRunCalls = 0;
+
+static void failOnFirstRepeatRunOnly(void)
+{
+    repeatRunCalls++;
+    if (repeatRunCalls == 1)
+    {
+        Unity.TestFailures++;
+    }
+}
+
+TEST(UnityCommandOptions, RepeatRunAccumulatesFailuresAcrossRuns)
+{
+    static const char* repeatTwo[] = { "testrunner.exe", "-s", "-r", "2" };
+    struct UNITY_STORAGE_T savedUnity = Unity;
+    int failures;
+    repeatRunCalls = 0;
+    failures = UnityMain(4, repeatTwo, failOnFirstRepeatRunOnly);
+    Unity = savedUnity;
+    TEST_ASSERT_EQUAL(2, repeatRunCalls);
+    TEST_ASSERT_EQUAL(1, failures);
+}

@@ -31,5 +31,6 @@ TEST_GROUP_RUNNER(UnityCommandOptions)
     RUN_TEST_CASE(UnityCommandOptions, UnknownCommandIsIgnored);
     RUN_TEST_CASE(UnityCommandOptions, GroupOrNameFilterWithoutStringFails);
     RUN_TEST_CASE(UnityCommandOptions, GroupFilterReallyFilters);
+    RUN_TEST_CASE(UnityCommandOptions, RepeatRunAccumulatesFailuresAcrossRuns);
     RUN_TEST_CASE(UnityCommandOptions, TestShouldBeIgnored);
 }
