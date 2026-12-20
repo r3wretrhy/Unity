@@ -368,3 +368,17 @@ void testThatDetailsCanBeHandleSingleDetailClearingTwoDetails(void)
     VERIFY_FAILS_END
 #endif
 }
+
+void testThatDetailStackIgnoresOutOfBoundsLabelAtCount(void)
+{
+#if !defined(UNITY_EXCLUDE_DETAILS) && defined(UNITY_DETAIL_STACK_SIZE)
+    static const char* const labels[] = UNITY_DETAIL_LABEL_NAMES;
+    Unity.CurrentDetailStackLabels[0] = (UNITY_DETAIL_LABEL_TYPE)(sizeof(labels) / sizeof(labels[0]));
+    Unity.CurrentDetailStackValues[0] = (UNITY_DETAIL_VALUE_TYPE)"val";
+    Unity.CurrentDetailStackSize = 1;
+
+    EXPECT_ABORT_BEGIN
+    TEST_FAIL_MESSAGE("Should Fail Without Out-Of-Bounds Label Read");
+    VERIFY_FAILS_END
+#endif
+}
