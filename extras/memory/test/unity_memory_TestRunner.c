@@ -25,6 +25,9 @@ extern void test_MallocPastBufferFails(void);
 extern void test_CallocPastBufferFails(void);
 extern void test_MallocThenReallocGrowsMemoryInPlace(void);
 extern void test_ReallocFailDoesNotFreeMem(void);
+extern void test_MallocOverflowReturnsNull(void);
+extern void test_CallocOverflowReturnsNull(void);
+extern void test_ReallocOverflowReturnsNullWithoutFreeing(void);
 
 int main(void)
 {
@@ -46,5 +49,8 @@ int main(void)
     RUN_TEST(test_CallocPastBufferFails);
     RUN_TEST(test_MallocThenReallocGrowsMemoryInPlace);
     RUN_TEST(test_ReallocFailDoesNotFreeMem);
+    RUN_TEST(test_MallocOverflowReturnsNull);
+    RUN_TEST(test_CallocOverflowReturnsNull);
+    RUN_TEST(test_ReallocOverflowReturnsNullWithoutFreeing);
     return UnityEnd();
 }
