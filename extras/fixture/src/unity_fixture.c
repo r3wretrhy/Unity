@@ -30,6 +30,7 @@ static void announceTestRun(unsigned int runNumber)
 int UnityMain(int argc, const char* argv[], void (*runAllTests)(void))
 {
     int result = UnityGetCommandLineOptions(argc, argv);
+    int totalFailures = 0;
     unsigned int r;
     if (result != 0)
         return result;
@@ -40,10 +41,10 @@ int UnityMain(int argc, const char* argv[], void (*runAllTests)(void))
         announceTestRun(r);
         runAllTests();
         if (!UnityFixture.Verbose) UNITY_PRINT_EOL();
-        UnityEnd();
+        totalFailures += UnityEnd();
     }
 
-    return (int)Unity.TestFailures;
+    return totalFailures;
 }
 
 static int selected(const char* filter, const char* select, const char* name)
