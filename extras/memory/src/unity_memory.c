@@ -187,7 +187,8 @@ void* unity_realloc(void* oldMem, size_t size)
     {
         size_t old_total_size = unity_size_round_up(guard->size + sizeof(end));
 
-        if ((oldMem == unity_heap + heap_index - old_total_size) &&
+        if ((malloc_fail_countdown != 0) &&
+            (oldMem == unity_heap + heap_index - old_total_size) &&
             ((heap_index - old_total_size + unity_size_round_up(size + sizeof(end))) <= UNITY_INTERNAL_HEAP_SIZE_BYTES))
         {
             release_memory(oldMem);    /* Not thread-safe, like unity_heap generally */

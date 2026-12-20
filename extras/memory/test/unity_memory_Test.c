@@ -30,6 +30,7 @@ void test_MallocPastBufferFails(void);
 void test_CallocPastBufferFails(void);
 void test_MallocThenReallocGrowsMemoryInPlace(void);
 void test_ReallocFailDoesNotFreeMem(void);
+void test_ReallocForcedFailDoesNotFreeMem(void);
 
 /* It makes use of the following features */
 void setUp(void);
@@ -302,4 +303,27 @@ void test_ReallocFailDoesNotFreeMem(void)
 #else
     TEST_IGNORE_MESSAGE("Enable UNITY_EXCLUDE_STDLIB_MALLOC to Run This Test");
 #endif
+}
+
+void test_ReallocForcedFailDoesNotFreeMem(void)
+{
+    void* m = malloc(16);
+    void* r;
+    void* n;
+
+    TEST_ASSERT_NOT_NULL(m);
+    memcpy(m, "0123456789abcdef", 16);
+
+    UnityMalloc_MakeMallocFailAfterCount(0);
+    r = realloc(m, 32);
+    TEST_ASSERT_NULL(r);
+
+    UnityMalloc_MakeMallocFailAfterCount(-1);
+    n = malloc(16);
+    TEST_ASSERT_NOT_NULL(n);
+    TEST_ASSERT_NOT_EQUAL(m, n);
+    TEST_ASSERT_EQUAL_MEMORY("0123456789abcdef", m, 16);
+
+    free(n);
+    free(m);
 }
